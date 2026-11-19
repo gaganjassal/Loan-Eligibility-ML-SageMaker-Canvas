@@ -23,6 +23,30 @@ Built to learn the ML lifecycle on AWS from a cloud/DevOps background.
 Type: ML model · Scored with [`docs/project-metrics.md`](docs/project-metrics.md) on 2026-11-17 at `4674260`.
 <!-- project-metrics:end -->
 
+<!-- project-maturity:start -->
+<!-- Generated from docs/maturity.json by the jassalcorp plugin (assess-maturity). Edit the JSON, then re-run. -->
+**Maturity: Prototype (1.2/5)**, a weighted average over 6 areas, focused on ML model. An end-to-end SageMaker Canvas ML project that works as documented, with a byte-for-byte reproducible dataset and training/serving transforms shared as files, held back by console-only setup, no tests, an AutoML build that can't be reproduced, an open API and Studio URLs visible in screenshots.
+
+| Area | Weight | Level | Held back by |
+|---|---|---|---|
+| **ML model** (focus) | 33% | ●○○○○ 1/5 | Reproducible training (pinned data and seed) |
+| **Infrastructure** | 11% | ●○○○○ 1/5 | Every resource defined in IaC, validate and plan (or synth) run clean with documented variables |
+| **App / API** | 11% | ●○○○○ 1/5 | Input validation on every entry point, Errors return clear messages, not stack traces |
+| **Works** | 22% | ●●○○○ 2/5 | Test suite passes |
+| **Quality** | 11% | ●○○○○ 1/5 | Automated tests for the core logic, Dependencies pinned (lockfile or exact versions) |
+| **Security** | 11% | ●○○○○ 1/5 | prepublish-scan clean: no secrets, account IDs or local paths in files or history |
+
+Fixes that raise the overall score most:
+
+| Fix | Area | Raises overall by |
+|---|---|---|
+| Reproducible training (pinned data and seed) | ML model → 2/5 | +0.33 |
+| Test suite passes | Works → 3/5 | +0.22 |
+| prepublish-scan clean: no secrets, account IDs or local paths in files or history | Security → 2/5 | +0.11 |
+
+Not applicable: LLM / agents, Data. Scored with [docs/project-maturity.md](docs/project-maturity.md) on 2026-11-19 at `3e207a7`; every assessment is kept as a `maturity/*` git tag.
+<!-- project-maturity:end -->
+
 ## Highlights
 
 - **Realistic data cleaning:** currency strings, `85k` shorthands, inconsistent categories, invalid values, missing values, duplicate rows, and a messy target column.

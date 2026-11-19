@@ -1,0 +1,297 @@
+{
+  "schema": "project-maturity/v1",
+  "repo": "JassalCorp-AI-Lab/Loan-Eligibility-ML-SageMaker-Canvas",
+  "assessed": "2026-11-19",
+  "commit": "3e207a7",
+  "primary": "ml",
+  "summary": "An end-to-end SageMaker Canvas ML project that works as documented, with a byte-for-byte reproducible dataset and training/serving transforms shared as files, held back by console-only setup, no tests, an AutoML build that can't be reproduced, an open API and Studio URLs visible in screenshots.",
+  "areas": {
+    "works": {
+      "applies": true,
+      "gates": {
+        "works.readme-setup": {
+          "ok": true,
+          "how": "user-ran",
+          "evidence": "User confirmed on 2026-11-19 that docs/01-04 work end to end on this code; locally re-ran the documented venv + pip install -r requirements.txt on a clean clone"
+        },
+        "works.entry-point": {
+          "ok": true,
+          "how": "user-ran",
+          "evidence": "User got predictions back from app/invoke_endpoint.py; screenshots/04-invoke-endpoint-output.png shows the documented output"
+        },
+        "works.tests-pass": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No test suite"
+        },
+        "works.demo-output": {
+          "ok": true,
+          "how": "user-ran",
+          "evidence": "User confirmed the deployed endpoint and API return predictions as documented"
+        },
+        "works.clean-env": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No CI or container; setup is manual console steps"
+        },
+        "works.limits": {
+          "ok": true,
+          "how": "static",
+          "evidence": "README 'Synthetic data' note and Hardening backlog state what the model is not fit for"
+        }
+      }
+    },
+    "quality": {
+      "applies": true,
+      "gates": {
+        "quality.tests": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No tests for the cleaning transforms, preprocessing or the Lambda"
+        },
+        "quality.pinned": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "requirements.txt uses >= ranges only; no lockfile"
+        },
+        "quality.ci": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No .github/workflows"
+        },
+        "quality.lint": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No linter or formatter configured"
+        }
+      }
+    },
+    "security": {
+      "applies": true,
+      "gates": {
+        "security.prepublish": {
+          "ok": false,
+          "how": "ran",
+          "evidence": "prepublish-scan: no text findings, but the Canvas screenshots (e.g. screenshots/01-canvas-home.png, 04-deployment-in-service.png) show the account's SageMaker Studio domain URL (yjkud....studio.us-east-1.sagemaker.aws) in the address bar"
+        },
+        "security.gitignore": {
+          "ok": true,
+          "how": "static",
+          "evidence": ".gitignore has .env, .venv/, lambda_package/ and *.zip"
+        },
+        "security.secrets": {
+          "ok": true,
+          "how": "static",
+          "evidence": "No secrets in code; boto3 uses the default AWS credential chain and ENDPOINT_NAME comes from the environment"
+        },
+        "security.least-privilege": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "The invoke policy is scoped to one endpoint (app/iam_invoke_policy.json), but POST /predict is open, so anyone with the URL can spend on the endpoint"
+        }
+      }
+    },
+    "ml": {
+      "applies": true,
+      "gates": {
+        "ml.repro": {
+          "ok": false,
+          "how": "ran",
+          "evidence": "Data is reproducible: generate_dataset.py --seed 42 rebuilt data/loan_applications_raw.csv byte for byte. Training is not: Canvas AutoML picks the algorithm and settings, so a rebuild can give a different model"
+        },
+        "ml.holdout": {
+          "ok": true,
+          "how": "static",
+          "evidence": "README Results: accuracy 78.8%/79.9% and F1 0.728/0.735 for Quick and Standard builds from the Canvas Analyze tab; 63% majority baseline"
+        },
+        "ml.model-card": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No model card; intended use and limits only in README prose"
+        },
+        "ml.data-validation": {
+          "ok": true,
+          "how": "ran",
+          "evidence": "canvas_transforms/01_clean_columns.py cleans currency strings, 85k shorthands, bad categories and out-of-range values; ran preprocess on app/sample_application.json and got the documented cleaned rows"
+        },
+        "ml.tracking": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "Two Canvas versions compared by hand; no experiment tracking"
+        }
+      }
+    },
+    "app": {
+      "applies": true,
+      "gates": {
+        "app.validation": {
+          "ok": false,
+          "how": "static",
+          "evidence": "app/lambda_function.py rejects non-JSON (ran: 400 'Request body must be JSON') but does not validate fields or reject unknown ones"
+        },
+        "app.errors": {
+          "ok": false,
+          "how": "static",
+          "evidence": "Endpoint errors from invoke_endpoint are not caught, so callers get a raw Lambda 502"
+        },
+        "app.auth": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No auth or throttling on the API Gateway route; listed under 'Harden it before real use'"
+        },
+        "app.error-tracking": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "CloudWatch metrics and logs documented, no error tracking or alarms"
+        }
+      }
+    },
+    "infra": {
+      "applies": true,
+      "gates": {
+        "infra.iac-all": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "Endpoint, Lambda, IAM role and API Gateway are created by hand in the console (docs/04); no IaC"
+        },
+        "infra.plan": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No IaC to validate or plan"
+        },
+        "infra.teardown": {
+          "ok": true,
+          "how": "static",
+          "evidence": "docs/04 section 4.7 lists every resource to delete, with a check that the endpoint is gone"
+        },
+        "infra.state": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No IaC state"
+        },
+        "infra.alarms": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "Metrics to watch are documented; no alarms or budget alert created"
+        },
+        "infra.retries": {
+          "ok": false,
+          "how": "missing",
+          "evidence": "No retries or DLQ; the API path is synchronous"
+        }
+      }
+    },
+    "llm": {
+      "applies": false,
+      "why": "No LLM; a tabular AutoML classifier"
+    },
+    "data": {
+      "applies": false,
+      "why": "Data generation and cleaning are part of the ML pipeline and scored under ML model"
+    }
+  },
+  "result": {
+    "areas": {
+      "works": {
+        "level": 2,
+        "weight": 2,
+        "share": 0.22,
+        "blocked_by": [
+          "Test suite passes"
+        ]
+      },
+      "quality": {
+        "level": 1,
+        "weight": 1,
+        "share": 0.11,
+        "blocked_by": [
+          "Automated tests for the core logic",
+          "Dependencies pinned (lockfile or exact versions)"
+        ]
+      },
+      "security": {
+        "level": 1,
+        "weight": 1,
+        "share": 0.11,
+        "blocked_by": [
+          "prepublish-scan clean: no secrets, account IDs or local paths in files or history"
+        ]
+      },
+      "infra": {
+        "level": 1,
+        "weight": 1,
+        "share": 0.11,
+        "blocked_by": [
+          "Every resource defined in IaC",
+          "validate and plan (or synth) run clean with documented variables"
+        ]
+      },
+      "ml": {
+        "level": 1,
+        "weight": 3,
+        "share": 0.33,
+        "blocked_by": [
+          "Reproducible training (pinned data and seed)"
+        ]
+      },
+      "app": {
+        "level": 1,
+        "weight": 1,
+        "share": 0.11,
+        "blocked_by": [
+          "Input validation on every entry point",
+          "Errors return clear messages, not stack traces"
+        ]
+      }
+    },
+    "weighted": 1.22,
+    "capped_by_works": false,
+    "overall": 1.2,
+    "level": 1,
+    "name": "Prototype",
+    "next_steps": [
+      {
+        "area": "ml",
+        "to_level": 2,
+        "gates": [
+          "Reproducible training (pinned data and seed)"
+        ],
+        "gain": 0.33
+      },
+      {
+        "area": "works",
+        "to_level": 3,
+        "gates": [
+          "Test suite passes"
+        ],
+        "gain": 0.22
+      },
+      {
+        "area": "security",
+        "to_level": 2,
+        "gates": [
+          "prepublish-scan clean: no secrets, account IDs or local paths in files or history"
+        ],
+        "gain": 0.11
+      },
+      {
+        "area": "quality",
+        "to_level": 2,
+        "gates": [
+          "Automated tests for the core logic",
+          "Dependencies pinned (lockfile or exact versions)"
+        ],
+        "gain": 0.11
+      },
+      {
+        "area": "infra",
+        "to_level": 2,
+        "gates": [
+          "Every resource defined in IaC",
+          "validate and plan (or synth) run clean with documented variables"
+        ],
+        "gain": 0.11
+      }
+    ]
+  }
+}
