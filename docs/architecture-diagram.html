@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loan Eligibility ML Architecture Diagram</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" integrity="sha384-en/ztfPSRkGfME4KIm05joYXynqzUgbsG5nMrj/xEFAHXkeZfO3yMK8QQ+mP7p1/" crossorigin="anonymous"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'JetBrains Mono', monospace;
+      background: #020617;
+      min-height: 100vh;
+      padding: 2rem;
+      color: white;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      margin-bottom: 2rem;
+    }
+    
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .pulse-dot {
+      width: 12px;
+      height: 12px;
+      background: #22d3ee;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+    
+    .subtitle {
+      color: #94a3b8;
+      font-size: 0.875rem;
+      margin-left: 1.75rem;
+    }
+    
+    .diagram-container {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 1rem;
+      border: 1px solid #1e293b;
+      padding: 1.5rem;
+      overflow-x: auto;
+    }
+    
+    svg {
+      width: 100%;
+      min-width: 900px;
+      display: block;
+    }
+    
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    
+    .card {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 0.75rem;
+      border: 1px solid #1e293b;
+      padding: 1.25rem;
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+    
+    .card-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    
+    .card-dot.cyan { background: #22d3ee; }
+    .card-dot.emerald { background: #34d399; }
+    .card-dot.violet { background: #a78bfa; }
+    .card-dot.amber { background: #fbbf24; }
+    .card-dot.rose { background: #fb7185; }
+    
+    .card h3 {
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+    
+    .card ul {
+      list-style: none;
+      color: #94a3b8;
+      font-size: 0.75rem;
+    }
+    
+    .card li {
+      margin-bottom: 0.375rem;
+    }
+    
+    .footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #475569;
+      font-size: 0.75rem;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      margin-left: auto;
+      flex-shrink: 0;
+      align-items: center;
+    }
+    .toolbar-toggle {
+      background: transparent;
+      border: none;
+      color: #475569;
+      cursor: pointer;
+      font-size: 1.25rem;
+      line-height: 1;
+      padding: 0.25rem 0.5rem;
+      border-radius: 0.375rem;
+      transition: color 0.2s, background 0.2s;
+    }
+    .toolbar-toggle:hover { color: #94a3b8; background: rgba(30, 41, 59, 0.5); }
+    .toolbar-actions {
+      display: none;
+      gap: 0.5rem;
+    }
+    .toolbar.expanded .toolbar-actions { display: flex; }
+    .toolbar-actions button {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid #334155;
+      color: #94a3b8;
+      padding: 0.375rem 0.75rem;
+      border-radius: 0.375rem;
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .toolbar-actions button:hover {
+      background: rgba(51, 65, 85, 0.8);
+      color: white;
+      border-color: #475569;
+    }
+
+    @media print {
+      body { background: #020617; padding: 1rem; }
+      .toolbar { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="report-container">
+    <!-- Header -->
+    <div class="header">
+      <div class="header-row">
+        <div class="pulse-dot"></div>
+        <h1>Loan Eligibility ML Architecture</h1>
+        <div class="toolbar">
+          <div class="toolbar-actions">
+            <button onclick="copyAsImage(this)">📋 Copy</button>
+            <button onclick="downloadPNG(this)">🖼️ PNG</button>
+            <button onclick="downloadPDF(this)">📄 PDF</button>
+          </div>
+          <button class="toolbar-toggle" onclick="this.parentElement.classList.toggle('expanded')" title="Export options" aria-label="Export options">⋯</button>
+        </div>
+      </div>
+      <p class="subtitle">Messy CSV to Canvas AutoML to real-time endpoint, called through API Gateway and Lambda that reuse the same transform files</p>
+    </div>
+
+    <!-- Main Diagram -->
+    <div class="diagram-container">
+      <svg viewBox="0 0 1000 660">
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#64748b" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- AWS region boundary -->
+        <rect x="150" y="40" width="830" height="540" rx="12" fill="rgba(251, 191, 36, 0.05)" stroke="#fbbf24" stroke-width="1" stroke-dasharray="8,4"/>
+        <text x="162" y="58" fill="#fbbf24" font-size="10" font-weight="600">AWS Region</text>
+
+        <!-- Canvas workspace boundary -->
+        <rect x="170" y="68" width="560" height="100" rx="8" fill="transparent" stroke="#fbbf24" stroke-width="1" stroke-dasharray="4,4"/>
+        <text x="182" y="82" fill="#fbbf24" font-size="8">SageMaker Canvas (training, offline)</text>
+
+        <text x="182" y="436" fill="#fbbf24" font-size="8">Serving (online)</text>
+
+        <!-- ================= ARROWS (drawn first, behind boxes) ================= -->
+        <!-- generate -> csv -->
+        <line x1="75" y1="130" x2="75" y2="158" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <!-- csv -> data flow -->
+        <path d="M 130 190 L 158 190 L 158 120 L 188 120" fill="none" stroke="#a78bfa" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="164" y="206" fill="#94a3b8" font-size="8">import</text>
+        <!-- transforms -> canvas -->
+        <path d="M 130 268 L 265 268 L 265 152" fill="none" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="274" y="214" fill="#94a3b8" font-size="8">pasted as custom</text>
+        <text x="274" y="226" fill="#94a3b8" font-size="8">transforms</text>
+        <!-- transforms -> lambda -->
+        <path d="M 130 300 L 525 300 L 525 438" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="5,5" marker-end="url(#arrowhead)"/>
+        <text x="300" y="294" fill="#94a3b8" font-size="8">same files packaged in the Lambda zip (no training-serving skew)</text>
+        <!-- canvas pipeline -->
+        <line x1="340" y1="120" x2="368" y2="120" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="520" y1="120" x2="548" y2="120" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <line x1="700" y1="120" x2="768" y2="120" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="734" y="114" fill="#94a3b8" font-size="8" text-anchor="middle">deploy</text>
+        <!-- client -> api gateway -> lambda -->
+        <line x1="130" y1="500" x2="188" y2="500" stroke="#22d3ee" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="159" y="493" fill="#94a3b8" font-size="8" text-anchor="middle">HTTPS</text>
+        <line x1="330" y1="500" x2="398" y2="500" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="364" y="493" fill="#94a3b8" font-size="8" text-anchor="middle">proxy</text>
+        <!-- lambda -> endpoint -->
+        <path d="M 650 462 L 865 462 L 865 152" fill="none" stroke="#34d399" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <text x="760" y="455" fill="#94a3b8" font-size="8" text-anchor="middle">InvokeEndpoint (text/csv)</text>
+        <text x="873" y="300" fill="#94a3b8" font-size="8">label +</text>
+        <text x="873" y="312" fill="#94a3b8" font-size="8">probability</text>
+        <!-- iam -> lambda -->
+        <line x1="700" y1="522" x2="652" y2="522" stroke="#fb7185" stroke-width="1.5" stroke-dasharray="5,5" marker-end="url(#arrowhead)"/>
+
+        <!-- ================= COMPONENTS ================= -->
+        <rect x="20" y="60" width="110" height="70" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="75.0" y="80" fill="white" font-size="11" font-weight="600" text-anchor="middle">Data script</text>
+        <text x="75.0" y="96" fill="#94a3b8" font-size="9" text-anchor="middle">generate_dataset.py</text>
+        <text x="75.0" y="109" fill="#94a3b8" font-size="9" text-anchor="middle">synthetic, seed 42</text>
+        <rect x="20" y="160" width="110" height="60" rx="6" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1.5"/>
+        <text x="75.0" y="180" fill="white" font-size="11" font-weight="600" text-anchor="middle">Raw CSV</text>
+        <text x="75.0" y="196" fill="#94a3b8" font-size="9" text-anchor="middle">50k rows, 10 cols</text>
+        <text x="75.0" y="209" fill="#94a3b8" font-size="9" text-anchor="middle">all strings</text>
+        <rect x="20" y="250" width="110" height="70" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="75.0" y="270" fill="white" font-size="11" font-weight="600" text-anchor="middle">Transforms</text>
+        <text x="75.0" y="286" fill="#94a3b8" font-size="9" text-anchor="middle">canvas_transforms/</text>
+        <text x="75.0" y="299" fill="#94a3b8" font-size="9" text-anchor="middle">2 shared .py files</text>
+        <rect x="20" y="470" width="110" height="60" rx="6" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1.5"/>
+        <text x="75.0" y="490" fill="white" font-size="11" font-weight="600" text-anchor="middle">Client app</text>
+        <text x="75.0" y="506" fill="#94a3b8" font-size="9" text-anchor="middle">any HTTP client</text>
+        <rect x="190" y="90" width="150" height="60" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="265.0" y="110" fill="white" font-size="11" font-weight="600" text-anchor="middle">Data flow</text>
+        <text x="265.0" y="126" fill="#94a3b8" font-size="9" text-anchor="middle">clean + debt_to_income</text>
+        <rect x="370" y="90" width="150" height="60" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="445.0" y="110" fill="white" font-size="11" font-weight="600" text-anchor="middle">AutoML build</text>
+        <text x="445.0" y="126" fill="#94a3b8" font-size="9" text-anchor="middle">Quick / Standard</text>
+        <rect x="550" y="90" width="150" height="60" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="625.0" y="110" fill="white" font-size="11" font-weight="600" text-anchor="middle">Trained model</text>
+        <text x="625.0" y="126" fill="#94a3b8" font-size="9" text-anchor="middle">79.9% accuracy (Std)</text>
+        <rect x="770" y="90" width="190" height="60" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="865.0" y="110" fill="white" font-size="11" font-weight="600" text-anchor="middle">Real-time endpoint</text>
+        <text x="865.0" y="126" fill="#94a3b8" font-size="9" text-anchor="middle">loan-eligibility-endpoint</text>
+        <text x="865.0" y="142" fill="#fbbf24" font-size="8" text-anchor="middle">ml.t2.xlarge x 1</text>
+        <rect x="190" y="470" width="140" height="60" rx="6" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="260.0" y="490" fill="white" font-size="11" font-weight="600" text-anchor="middle">API Gateway</text>
+        <text x="260.0" y="506" fill="#94a3b8" font-size="9" text-anchor="middle">HTTP API</text>
+        <text x="260.0" y="519" fill="#94a3b8" font-size="9" text-anchor="middle">POST /predict</text>
+        <rect x="400" y="440" width="250" height="110" rx="6" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1.5"/>
+        <text x="525.0" y="460" fill="white" font-size="11" font-weight="600" text-anchor="middle">Lambda</text>
+        <text x="525.0" y="476" fill="#94a3b8" font-size="9" text-anchor="middle">Python 3.12 / 512 MB / 30 s</text>
+        <text x="525.0" y="489" fill="#94a3b8" font-size="9" text-anchor="middle">preprocess.py runs the transforms</text>
+        <text x="525.0" y="502" fill="#94a3b8" font-size="9" text-anchor="middle">then calls sagemaker-runtime</text>
+        <text x="525.0" y="542" fill="#34d399" font-size="8" text-anchor="middle">+ AWS SDK for pandas layer</text>
+        <rect x="700" y="490" width="140" height="60" rx="6" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1.5"/>
+        <text x="770.0" y="510" fill="white" font-size="11" font-weight="600" text-anchor="middle">IAM policy</text>
+        <text x="770.0" y="526" fill="#94a3b8" font-size="9" text-anchor="middle">sagemaker:InvokeEndpoint</text>
+        <text x="770.0" y="539" fill="#94a3b8" font-size="9" text-anchor="middle">least privilege</text>
+
+        <!-- LEGEND -->
+        <text x="20" y="612" fill="white" font-size="10" font-weight="600">Legend</text>
+        <rect x="20" y="624" width="16" height="10" rx="2" fill="rgba(30, 41, 59, 0.5)" stroke="#94a3b8" stroke-width="1"/>
+        <text x="42" y="632" fill="#94a3b8" font-size="8">External</text>
+        <rect x="114" y="624" width="16" height="10" rx="2" fill="rgba(76, 29, 149, 0.4)" stroke="#a78bfa" stroke-width="1"/>
+        <text x="136" y="632" fill="#94a3b8" font-size="8">Data</text>
+        <rect x="184" y="624" width="16" height="10" rx="2" fill="rgba(6, 78, 59, 0.4)" stroke="#34d399" stroke-width="1"/>
+        <text x="206" y="632" fill="#94a3b8" font-size="8">Code / compute</text>
+        <rect x="314" y="624" width="16" height="10" rx="2" fill="rgba(120, 53, 15, 0.3)" stroke="#fbbf24" stroke-width="1"/>
+        <text x="336" y="632" fill="#94a3b8" font-size="8">Managed AWS service</text>
+        <rect x="474" y="624" width="16" height="10" rx="2" fill="rgba(136, 19, 55, 0.4)" stroke="#fb7185" stroke-width="1"/>
+        <text x="496" y="632" fill="#94a3b8" font-size="8">Security</text>
+        <line x1="568" y1="629" x2="584" y2="629" stroke="#fb7185" stroke-width="1" stroke-dasharray="3,3"/>
+        <text x="590" y="632" fill="#94a3b8" font-size="8">Permission / shared-code link</text>
+      </svg>
+    </div>
+
+    <!-- Info Cards -->
+    <div class="cards">
+      <div class="card">
+        <div class="card-header"><div class="card-dot amber"></div><h3>Training path</h3></div>
+        <ul>
+          <li>&bull; Synthetic CSV, 50k rows with ~500 duplicates</li>
+          <li>&bull; Canvas data flow cleans values, adds debt_to_income</li>
+          <li>&bull; Quick build 78.8%, Standard build 79.9% accuracy</li>
+          <li>&bull; Majority-class baseline is 63%</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-dot emerald"></div><h3>Serving path</h3></div>
+        <ul>
+          <li>&bull; POST /predict on an API Gateway HTTP API</li>
+          <li>&bull; Lambda cleans the raw JSON with the Canvas transform files</li>
+          <li>&bull; Lambda sends one CSV row to the endpoint</li>
+          <li>&bull; Response: decision, probability, details</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-dot rose"></div><h3>Security and cost</h3></div>
+        <ul>
+          <li>&bull; Invoke-only IAM policy scoped to one endpoint</li>
+          <li>&bull; Route has no auth yet; docs advise IAM, JWT or API keys</li>
+          <li>&bull; Endpoint bills per instance-hour until deleted</li>
+          <li>&bull; Synthetic data, not for real lending decisions</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <p class="footer">
+      Loan Eligibility Prediction with Amazon SageMaker Canvas &bull; 5 AWS services &bull; synthetic data
+    </p>
+  </div>
+
+  <script>
+    async function copyAsImage(btn) {
+      const orig = btn.textContent;
+      try {
+        const el = document.getElementById('report-container');
+        const r = el.getBoundingClientRect();
+        const pad = 32;
+        const canvas = await html2canvas(document.body, { backgroundColor: '#020617', scale: 2, useCORS: true, ignoreElements: (e) => e.classList && e.classList.contains('toolbar'), x: r.left + window.scrollX - pad, y: r.top + window.scrollY - pad, width: r.width + pad * 2, height: r.height + pad * 2 });
+        const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        btn.textContent = '✓ Copied!';
+      } catch (e) {
+        btn.textContent = '✗ Failed';
+      }
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+
+    async function downloadPNG(btn) {
+      const orig = btn.textContent;
+      btn.textContent = '⏳ ...';
+      try {
+        const el = document.getElementById('report-container');
+        const r = el.getBoundingClientRect();
+        const pad = 32;
+        const canvas = await html2canvas(document.body, { backgroundColor: '#020617', scale: 2, useCORS: true, ignoreElements: (e) => e.classList && e.classList.contains('toolbar'), x: r.left + window.scrollX - pad, y: r.top + window.scrollY - pad, width: r.width + pad * 2, height: r.height + pad * 2 });
+        const link = document.createElement('a');
+        link.download = 'diagram.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        btn.textContent = '✓ Done!';
+      } catch (e) {
+        btn.textContent = '✗ Failed';
+      }
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+
+    async function downloadPDF(btn) {
+      const orig = btn.textContent;
+      btn.textContent = '⏳ ...';
+      try {
+        const el = document.getElementById('report-container');
+        const r = el.getBoundingClientRect();
+        const pad = 32;
+        const canvas = await html2canvas(document.body, { backgroundColor: '#020617', scale: 2, useCORS: true, ignoreElements: (e) => e.classList && e.classList.contains('toolbar'), x: r.left + window.scrollX - pad, y: r.top + window.scrollY - pad, width: r.width + pad * 2, height: r.height + pad * 2 });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const orientation = canvas.width > canvas.height ? 'landscape' : 'portrait';
+        const pdf = new jsPDF({ orientation, unit: 'px', format: [canvas.width, canvas.height], hotfixes: ['px_scaling'] });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        pdf.save('diagram.pdf');
+        btn.textContent = '✓ Done!';
+      } catch (e) {
+        btn.textContent = '✗ Failed';
+      }
+      setTimeout(() => btn.textContent = orig, 2000);
+    }
+  </script>
+</body>
+</html>
