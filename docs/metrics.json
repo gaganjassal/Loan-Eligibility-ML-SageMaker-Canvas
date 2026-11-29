@@ -51,6 +51,7 @@
     "title": "Loan Eligibility ML",
     "summary": "Loan approval model built end to end on AWS. Messy raw applications are cleaned in SageMaker Canvas, trained with AutoML and served from a real-time endpoint behind API Gateway and Lambda. The same transform files run in training and at prediction time, so there is no training-serving skew.",
     "tech": ["SageMaker Canvas", "Data Wrangler", "SageMaker endpoint", "Lambda", "API Gateway", "Python", "pandas"],
+    "focus": ["AutoML", "Data prep", "ML serving"],
     "diagram": {
       "src": "images/architecture.svg",
       "alt": "Architecture of Loan Eligibility ML: a raw CSV is cleaned in a Canvas Data Wrangler flow with custom Python transforms, trained with an AutoML build and deployed as a real-time endpoint. An application calls API Gateway and Lambda, which clean the input with the same transform files and invoke the endpoint."
